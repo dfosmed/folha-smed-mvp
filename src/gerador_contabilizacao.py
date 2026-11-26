@@ -238,6 +238,8 @@ NATUREZA_MAP = {
     'HORA EXTRA': 'HORA EXTRA',
     'INDENIZ. E RESTITUIÇÕES TRAB.': 'INDENIZAÇÕES E RESTITUIÇÕES',
     'AUXÍLIO NATALIDADE': 'AUXÍLIO NATALIDADE',
+    'PARCELA ANT. 13º': 'PARCELA ANT. 13º',
+    'PARCELA ANT. 13°': 'PARCELA ANT. 13º',
     'RESSARCIMENTO': 'RESSARCIMENTO',
     'DEDUÇÃO ART. 37, X': 'DEDUÇÃO ART. 37, X',
     'DIFERENÇA CARGA HORÁRIA': 'DIFERENÇA CARGA HORÁRIA',
@@ -384,7 +386,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
             
             # Força o NÃO EMPENHAR e OP EXTRA para rubricas específicas que sempre o utilizam
             rubricas_nao_empenhar = [
-                "PARCELAANT13", "RESSARCIMENTO", "DEDUCAOART37X", 
+                "PARCELAANT13", "PARCELAANT13O", "RESSARCIMENTO", "DEDUCAOART37X", 
                 "DIFERENCACARGAHORARIA", "DESCONTODIASHORAS", "FALTASFALTASHORAS"
             ]
             rubricas_op_extra = [
