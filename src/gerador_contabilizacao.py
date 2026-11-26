@@ -489,6 +489,11 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
             # Else, see if it's a known mapped row
             if norm_cell in natureza_map_norm:
                 expected_nat = natureza_map_norm[norm_cell]
+                # Corrige fórmula equivocada na coluna Valor Líquido (ex: E599 com =C599 em vez de =B599)
+                col_e_cell = sheet.cell(row=row, column=5)
+                if isinstance(col_e_cell.value, str) and col_e_cell.value.strip().upper() == f"=C{row}":
+                    col_e_cell.value = f"=B{row}"
+
                 if expected_nat == 'INDENIZAÇÕES E RESTITUIÇÕES':
                     val_nat = current_block_df[current_block_df['Natureza'].isin(['INDENIZAÇÕES E RESTITUIÇÕES', 'IDENIZAÇÕES E RESTITUIÇÕES'])]['Valor'].sum()
                 else:
