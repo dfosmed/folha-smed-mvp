@@ -1398,5 +1398,9 @@
   "3963": {
     "descricao": "ADIC ART. 6º, LC 199/15",
     "natureza": "VENCIMENTOS"
+  },
+  "3955": {
+    "descricao": "BANCO CDC 1",
+    "natureza": "BANCO CDC 1"
   }
 }
