@@ -1442,5 +1442,9 @@
   "548": {
     "descricao": "PARCELA ANUAL (13ºSLR)",
     "natureza": "VENCIMENTOS"
+  },
+  "3593": {
+    "descricao": "MEDIA QUINQUENIO COMISSÃ",
+    "natureza": "VENCIMENTOS"
   }
 }
