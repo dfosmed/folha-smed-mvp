@@ -1402,5 +1402,45 @@
   "3955": {
     "descricao": "BANCO CDC 1",
     "natureza": "BANCO CDC 1"
+  },
+  "598": {
+    "descricao": "MATERNIDADE 13º S",
+    "natureza": "VENCIMENTOS"
+  },
+  "3474": {
+    "descricao": "MEDIA §8º, ART.31 LEI CO",
+    "natureza": "VENCIMENTOS"
+  },
+  "3486": {
+    "descricao": "MEDIA ART. 176, LEI Nº 3",
+    "natureza": "VENCIMENTOS"
+  },
+  "3591": {
+    "descricao": "MEDIA CARGO COMISSIONADO",
+    "natureza": "VENCIMENTOS"
+  },
+  "3535": {
+    "descricao": "MEDIA DIF. PERICULOSIDAD",
+    "natureza": "VENCIMENTOS"
+  },
+  "3450": {
+    "descricao": "MEDIA GRATIFICAÇÃO FUNÇÃ",
+    "natureza": "VENCIMENTOS"
+  },
+  "3928": {
+    "descricao": "MEDIA HORA EXTRA 100% CO",
+    "natureza": "VENCIMENTOS"
+  },
+  "3922": {
+    "descricao": "MEDIA HORA EXTRA 50% COM",
+    "natureza": "VENCIMENTOS"
+  },
+  "3592": {
+    "descricao": "MEDIA QUINQUENIO COMISSÃ",
+    "natureza": "VENCIMENTOS"
+  },
+  "548": {
+    "descricao": "PARCELA ANUAL (13ºSLR)",
+    "natureza": "VENCIMENTOS"
   }
 }
