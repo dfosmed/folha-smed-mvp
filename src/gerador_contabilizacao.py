@@ -436,6 +436,16 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
             
             # Look for block end / Folha Bruta para Empenho
             if "EMPENHO" in norm_cell and (("FOLHA" in norm_cell and "BRUTA" in norm_cell) or "SUBSIDIO" in norm_cell):
+                # Garante que todas as rubricas do bloco entre Folha Bruta e Folha Bruta para Empenho sejam subtraídas na coluna B (ex: B320 em B326 e B416 em B418)
+                if folha_bruta_row:
+                    b_empenho_cell = sheet.cell(row=row, column=2)
+                    if isinstance(b_empenho_cell.value, str) and b_empenho_cell.value.strip().startswith("="):
+                        formula_b = b_empenho_cell.value.strip()
+                        for rr in range(folha_bruta_row + 1, row):
+                            if sheet.cell(row=rr, column=1).value and not re.search(rf'\bB{rr}\b', formula_b):
+                                formula_b += f"-B{rr}"
+                        b_empenho_cell.value = formula_b
+
                 if current_block_config.get("Dotacao_Regime") == "AGENTE POLÍTICO":
                     val_folha_empenho = current_block_df[current_block_df['Natureza'] == 'VENCIMENTOS']['Valor'].sum()
                 else:
