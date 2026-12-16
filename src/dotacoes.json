@@ -472,6 +472,62 @@
         "DOTAÇÃO EXTRA 25%": null
     },
     {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "ABONO FAMÍLIA",
+        "DOTAÇÃO 25%": "481-15000001001",
+        "DOTAÇÃO FUNDEB": "611-15400000000",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "SALÁRIO FAMÍLIA",
+        "DOTAÇÃO 25%": "OP EXTRA",
+        "DOTAÇÃO FUNDEB": "OP EXTRA",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "AFASTAMENTO MATERNIDADE",
+        "DOTAÇÃO 25%": "OP EXTRA",
+        "DOTAÇÃO FUNDEB": "OP EXTRA",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "FÉRIAS 1/3 ABONO CONSTITUCIONAL",
+        "DOTAÇÃO 25%": "478-15000001001",
+        "DOTAÇÃO FUNDEB": "614-15400001070",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "PARCELA PROP. (13ºSLR)",
+        "DOTAÇÃO 25%": "478-15000001001",
+        "DOTAÇÃO FUNDEB": "614-15400001070",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "HORA EXTRA",
+        "DOTAÇÃO 25%": "479-15000001001",
+        "DOTAÇÃO FUNDEB": "609-15400001070",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "INDENIZ. E RESTITUIÇÕES TRAB.",
+        "DOTAÇÃO 25%": "855-15000000000",
+        "DOTAÇÃO FUNDEB": "855-15000000000",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
         "C. CUSTO": "ED.INFANTIL CRECHE 30%",
         "REGIME": "EFETIVO",
         "DESCRIÇÃO": "ABONO FAMÍLIA",
@@ -1605,6 +1661,14 @@
         "DESCRIÇÃO": "FOLHA BRUTA PARA EMPENHO",
         "DOTAÇÃO 25%": "477-15000001001",
         "DOTAÇÃO FUNDEB": "613-15400001070",
+        "DOTAÇÃO EXTRA 25%": null
+    },
+    {
+        "C. CUSTO": "EDUCAÇÃO ESPECIAL 70%",
+        "REGIME": "COMISSIONADOS",
+        "DESCRIÇÃO": "FOLHA BRUTA PARA EMPENHO",
+        "DOTAÇÃO 25%": "478-15000001001",
+        "DOTAÇÃO FUNDEB": "614-15400001070",
         "DOTAÇÃO EXTRA 25%": null
     },
     {

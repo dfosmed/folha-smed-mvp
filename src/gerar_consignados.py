@@ -82,7 +82,7 @@ def gerar_consignados_excel(df):
         "ED.INFANTIL PRE 70%": {
             "prefix": "083 - ",
             "grupos": {
-                "EFETIVOS": ['002 - EFETIVO', '015 - EFETIVO/COMISSIONADO', '019 - PROFISSIONAL EDUCACAO ( EST.)', '030 - PROF EDUCACAO EST./COMISSIONADO', '031 - PROF EDUCACAO EST./COMISSIONADO (CARREIRA)'],
+                "EFETIVOS": ['002 - EFETIVO', '015 - EFETIVO/COMISSIONADO', '019 - PROFISSIONAL EDUCACAO ( EST.)', '026 - EFETIVO/CEDIDO', '030 - PROF EDUCACAO EST./COMISSIONADO', '031 - PROF EDUCACAO EST./COMISSIONADO (CARREIRA)'],
                 "CONTRATADOS": ['009 - CONTRATO', '020 - PROFISSIONAL EDUCACAO (CONT.)']
             }
         },
@@ -109,7 +109,8 @@ def gerar_consignados_excel(df):
             "prefix": "072 - ",
             "grupos": {
                 "EFETIVOS": ['002 - EFETIVO', '019 - PROFISSIONAL EDUCACAO ( EST.)', '026 - EFETIVO/CEDIDO', '030 - PROF EDUCACAO EST./COMISSIONADO'],
-                "CONTRATADOS": ['009 - CONTRATO', '020 - PROFISSIONAL EDUCACAO (CONT.)']
+                "CONTRATADOS": ['009 - CONTRATO', '020 - PROFISSIONAL EDUCACAO (CONT.)'],
+                "COMISSIONADO": ['003 - COMISSIONADO']
             }
         },
         "EJA 70%": {

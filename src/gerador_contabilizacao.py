@@ -154,7 +154,7 @@ CONFIG_BLOCOS = {
     },
     "ED.INFANTIL  PRE ESCOLA 70% - EFETIVOS - CREDOR 105": {
         "C.Custo": "083 - E.I. PRÉ-ESCOLA 70%",
-        "Regimes": ["002 - EFETIVO", "015 - EFETIVO/COMISSIONADO", "019 - PROFISSIONAL EDUCACAO ( EST.)", "030 - PROF EDUCACAO EST./COMISSIONADO", "031 - PROF EDUCACAO EST./COMISSIONADO (CARREIRA)"],
+        "Regimes": ["002 - EFETIVO", "015 - EFETIVO/COMISSIONADO", "019 - PROFISSIONAL EDUCACAO ( EST.)", "026 - EFETIVO/CEDIDO", "030 - PROF EDUCACAO EST./COMISSIONADO", "031 - PROF EDUCACAO EST./COMISSIONADO (CARREIRA)"],
         "Dotacao_CCusto": "ED.INFANTIL PRE ESCOLA 70%",
         "Dotacao_Regime": "EFETIVO"
     },
@@ -199,6 +199,12 @@ CONFIG_BLOCOS = {
         "Regimes": ["009 - CONTRATO", "020 - PROFISSIONAL EDUCACAO (CONT.)"],
         "Dotacao_CCusto": "ED.INFANTIL CRECHE 30%",
         "Dotacao_Regime": "CONTRATADO"
+    },
+    "EDUCAÇÃO ESPECIAL 70% - COMISSIONADO - CREDOR 543": {
+        "C.Custo": "072 - EDUCAÇÃO ESPECIAL 70%",
+        "Regimes": ["003 - COMISSIONADO"],
+        "Dotacao_CCusto": "EDUCAÇÃO ESPECIAL 70%",
+        "Dotacao_Regime": "COMISSIONADOS"
     },
     "EDUCAÇÃO ESPECIAL 70% EFETIVOS - CREDOR 105": {
         "C.Custo": "072 - EDUCAÇÃO ESPECIAL 70%",
@@ -294,6 +300,88 @@ def get_dotacao_value(dotacoes_json, ccusto, regime, natureza_planilha, tipo_dot
                 break
     return None
 
+def _ensure_bloco_educacao_especial_comissionado(sheet):
+    """
+    Garante que o bloco 'EDUCAÇÃO ESPECIAL 70% - COMISSIONADO - CREDOR 543' exista na planilha
+    mesmo quando o modelo carregado (ex.: MODELO_XLSX_B64) ainda não o possua.
+    """
+    import copy
+    target_key = "EDUCACAOESPECIAL70COMISSIONADOCREDOR543"
+    for r in range(1, sheet.max_row + 1):
+        val = sheet.cell(row=r, column=1).value
+        if val and normalize_key(str(val)) == target_key:
+            return
+
+    src_start = None
+    src_end = None
+    for r in range(1, sheet.max_row + 1):
+        val = sheet.cell(row=r, column=1).value
+        if not val:
+            continue
+        nk = normalize_key(str(val))
+        if nk == "EJA70CONTRATADOSCREDOR543":
+            src_start = r
+        elif src_start is not None and "FOLHALIQUIDATOTAL" in nk:
+            src_end = r
+            break
+
+    if src_start is None or src_end is None:
+        return
+
+    dest_start = sheet.max_row + 3
+    offset = dest_start - src_start
+
+    def shift_formula(expr):
+        if isinstance(expr, str) and expr.startswith("="):
+            return re.sub(
+                r'\b([A-Z]+)(\d+)\b',
+                lambda m: f"{m.group(1)}{int(m.group(2)) + offset}",
+                expr
+            )
+        return expr
+
+    for src_r in range(src_start, src_end + 1):
+        dst_r = src_r + offset
+        if src_r in sheet.row_dimensions and sheet.row_dimensions[src_r].height is not None:
+            sheet.row_dimensions[dst_r].height = sheet.row_dimensions[src_r].height
+
+        for c in range(1, 7):
+            src_cell = sheet.cell(row=src_r, column=c)
+            dst_cell = sheet.cell(row=dst_r, column=c)
+
+            val = src_cell.value
+            if c == 1 and src_r == src_start:
+                val = "EDUCAÇÃO ESPECIAL 70% - COMISSIONADO - CREDOR 543"
+            elif c == 2 and isinstance(val, (int, float)):
+                val = None
+            elif c == 4 and isinstance(val, (int, float)):
+                val = None
+            elif c == 3 and isinstance(val, str) and val.upper() not in ("OP EXTRA", "NÃO EMPENHAR", "NAO EMPENHAR"):
+                val = None
+            elif isinstance(val, str) and val.startswith("="):
+                val = shift_formula(val)
+                # Garante =B{dst_r} em vez de =C{dst_r} caso o modelo base ainda tenha E599 incorreto
+                if c == 5 and val.strip().upper() == f"=C{dst_r}":
+                    val = f"=B{dst_r}"
+
+            dst_cell.value = val
+            if src_cell.has_style:
+                dst_cell.font = copy.copy(src_cell.font)
+                dst_cell.fill = copy.copy(src_cell.fill)
+                dst_cell.border = copy.copy(src_cell.border)
+                dst_cell.alignment = copy.copy(src_cell.alignment)
+                dst_cell.number_format = src_cell.number_format
+
+    for mr in list(sheet.merged_cells.ranges):
+        if mr.min_row >= src_start and mr.max_row <= src_end:
+            sheet.merge_cells(
+                start_row=mr.min_row + offset,
+                start_column=mr.min_col,
+                end_row=mr.max_row + offset,
+                end_column=mr.max_col
+            )
+
+
 def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_dotacoes_dict=None, nome_arquivo: str = None, competencia: str = None) -> bytes:
     if config_dotacoes_dict is None:
         config_dotacoes_dict = {}
@@ -302,6 +390,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
     else:
         wb = openpyxl.load_workbook(io.BytesIO(path_modelo))
     sheet = wb.active
+    _ensure_bloco_educacao_especial_comissionado(sheet)
     
     # Atualizar o mês/ano no cabeçalho superior da contabilização
     if not competencia and nome_arquivo:
@@ -348,8 +437,15 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
     
     for row in range(1, sheet.max_row + 1):
         cell_val = sheet.cell(row=row, column=1).value
-        if not cell_val:
+        if cell_val is None or cell_val == "":
             continue
+
+        # Corrige rótulo '0' acidental na linha de DESCONTO TOTAL (ex: A352)
+        if str(cell_val).strip() == "0" and row > 1:
+            prev_val = str(sheet.cell(row=row - 1, column=1).value or "").strip().upper()
+            if prev_val == "TOTAIS":
+                sheet.cell(row=row, column=1).value = "DESCONTO TOTAL "
+                cell_val = "DESCONTO TOTAL "
             
         norm_cell = normalize_key(str(cell_val))
         
@@ -499,9 +595,11 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
             # Else, see if it's a known mapped row
             if norm_cell in natureza_map_norm:
                 expected_nat = natureza_map_norm[norm_cell]
-                # Corrige fórmula equivocada na coluna Valor Líquido (ex: E599 com =C599 em vez de =B599)
+                # Corrige fórmula equivocada na coluna Valor Líquido (ex: E599 com =C599 ou 0 hardcoded em E218-220/E223)
                 col_e_cell = sheet.cell(row=row, column=5)
-                if isinstance(col_e_cell.value, str) and col_e_cell.value.strip().upper() == f"=C{row}":
+                if (isinstance(col_e_cell.value, str) and col_e_cell.value.strip().upper() == f"=C{row}") or (
+                    isinstance(col_e_cell.value, (int, float)) and col_e_cell.value == 0
+                ):
                     col_e_cell.value = f"=B{row}"
 
                 if expected_nat == 'INDENIZAÇÕES E RESTITUIÇÕES':
