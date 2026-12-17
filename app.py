@@ -25,6 +25,7 @@ load_dotenv()
 import src.extrator_pdf
 import src.classificador_rubricas
 import src.gerador_excel
+import src.resumo_contabilizacao
 import src.gerador_contabilizacao
 import src.gerar_consignados
 import src.gerador_contabilizacao_13
@@ -33,6 +34,7 @@ import src.gerar_consignados_13
 importlib.reload(src.extrator_pdf)
 importlib.reload(src.classificador_rubricas)
 importlib.reload(src.gerador_excel)
+importlib.reload(src.resumo_contabilizacao)
 importlib.reload(src.gerador_contabilizacao)
 importlib.reload(src.gerar_consignados)
 importlib.reload(src.gerador_contabilizacao_13)

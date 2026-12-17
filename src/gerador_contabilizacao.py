@@ -7,6 +7,7 @@ import pandas as pd
 import openpyxl
 import logging
 import datetime
+from .resumo_contabilizacao import RUBRICA_RESUMO_META, criar_aba_resumo_contabilizacao
 
 logger = logging.getLogger(__name__)
 
@@ -434,6 +435,16 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
     in_block = False
     folha_bruta_row = None
     mapped_naturezas_in_block = set()
+    expecting_block_footer = False
+    block_has_provento = False
+    tracker = {
+        "verbas_empenho": {},
+        "verbas_nao_empenhar": {},
+        "folha_bruta_cells": [],
+        "empenho_principal_cells": [],
+        "desconto_cells": [],
+        "folha_liquida_cells": [],
+    }
     
     for row in range(1, sheet.max_row + 1):
         cell_val = sheet.cell(row=row, column=1).value
@@ -461,6 +472,14 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
             folha_bruta_row = None
             start_data_row = None
             mapped_naturezas_in_block = set()
+            expecting_block_footer = False
+            block_has_provento = False
+            continue
+
+        if not in_block and expecting_block_footer:
+            if "FOLHALIQUIDATOTAL" in norm_cell:
+                tracker["folha_liquida_cells"].append(f"D{row}")
+                expecting_block_footer = False
             continue
             
         if in_block:
@@ -526,6 +545,8 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                         
                     if val_folha > 0:
                         sheet.cell(row=row, column=2).value = val_folha
+                        tracker["folha_bruta_cells"].append(f"B{row}")
+                        block_has_provento = True
                     else:
                         sheet.cell(row=row, column=2).value = None 
                     continue
@@ -550,8 +571,11 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                 unmapped_df = current_block_df[(current_block_df['Grupo'] == 'Desconto') & (~current_block_df['Natureza'].isin(mapped_naturezas_in_block))]
                 sum_unmapped = unmapped_df['Valor'].sum()
                 
+                if val_folha_empenho > 0:
+                    tracker["empenho_principal_cells"].append(f"B{row}")
                 if val_folha_empenho > 0 and sum_unmapped > 0:
                     sheet.cell(row=row, column=4).value = sum_unmapped
+                    tracker["desconto_cells"].append(f"D{row}")
                 else:
                     sheet.cell(row=row, column=4).value = None
                     
@@ -589,6 +613,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                     else:
                         set_dotacao_empenho(None, bold=False)
                 
+                expecting_block_footer = block_has_provento
                 in_block = False
                 continue
                 
@@ -638,6 +663,11 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                             
                 if val_nat > 0:
                     sheet.cell(row=row, column=2).value = val_nat
+                    meta = RUBRICA_RESUMO_META.get(norm_cell)
+                    if meta:
+                        canonical_label, grupo_resumo, _ = meta
+                        bucket = tracker["verbas_empenho"] if grupo_resumo == "empenho" else tracker["verbas_nao_empenhar"]
+                        bucket.setdefault(canonical_label, []).append(f"B{row}")
                     mapped_naturezas_in_block.add(expected_nat)
                     if expected_nat == 'INDENIZAÇÕES E RESTITUIÇÕES':
                         mapped_naturezas_in_block.add('IDENIZAÇÕES E RESTITUIÇÕES')
@@ -663,6 +693,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                     else:
                         set_dotacao(None, bold=False)
                             
+    criar_aba_resumo_contabilizacao(wb, sheet.title, competencia, tracker)
     output = io.BytesIO()
     wb.save(output)
     return output.getvalue()
