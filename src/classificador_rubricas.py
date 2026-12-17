@@ -19,7 +19,7 @@ def simplificar_texto(texto):
     return txt
 
 
-def classificar_rubricas(df: pd.DataFrame) -> pd.DataFrame:
+def classificar_rubricas(df: pd.DataFrame, caminho_tabela_verbas: str = None) -> pd.DataFrame:
     """
     Classifica as rubricas de folha de pagamento baseadas em regras de negócio.
     Retorna um novo DataFrame com as colunas adicionais:
@@ -37,8 +37,14 @@ def classificar_rubricas(df: pd.DataFrame) -> pd.DataFrame:
     dict_verbas_codigo = {}
     dict_verbas_desc_simpl = {}
     
-    # 1. Carregar do banco de dados JSON local padrão
-    caminho_json = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tabela_verbas_smed.json")
+    # 1. Carregar do banco de dados JSON local padrão (ou tabela customizada ex: 13º salário)
+    dir_atual = os.path.dirname(os.path.abspath(__file__))
+    if caminho_tabela_verbas is None:
+        caminho_json = os.path.join(dir_atual, "tabela_verbas_smed.json")
+    elif os.path.exists(caminho_tabela_verbas):
+        caminho_json = caminho_tabela_verbas
+    else:
+        caminho_json = os.path.join(dir_atual, caminho_tabela_verbas)
     if os.path.exists(caminho_json):
         try:
             with open(caminho_json, "r", encoding="utf-8") as f:
