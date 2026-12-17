@@ -546,7 +546,8 @@ def parse_and_fill_contabilizacao_13(df_resumo: pd.DataFrame, path_modelo, confi
                     col_e_cell.value = f"=B{row}"
 
                 if expected_nat == 'INDENIZAÇÕES E RESTITUIÇÕES':
-                    val_nat = current_block_df[current_block_df['Natureza'].isin(['INDENIZAÇÕES E RESTITUIÇÕES', 'IDENIZAÇÕES E RESTITUIÇÕES'])]['Valor'].sum()
+                    # No 13º salário não há verbas de indenização; força limpeza de valores/dotações residuais do modelo
+                    val_nat = 0.0
                 else:
                     val_nat = current_block_df[current_block_df['Natureza'] == expected_nat]['Valor'].sum()
 
