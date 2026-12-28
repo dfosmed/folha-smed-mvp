@@ -1446,5 +1446,25 @@
   "3593": {
     "descricao": "MEDIA QUINQUENIO COMISSÃ",
     "natureza": "VENCIMENTOS"
+  },
+  "3864": {
+    "descricao": "BANCO MASTER 3",
+    "natureza": "BC MASTER"
+  },
+  "442": {
+    "descricao": "BANCO BRADESCO 2",
+    "natureza": "BRADESCO"
+  },
+  "443": {
+    "descricao": "BANCO BRADESCO 3",
+    "natureza": "BRADESCO"
+  },
+  "3997": {
+    "descricao": "CAIXA ECONOMICA FE",
+    "natureza": "CAIXA"
+  },
+  "3998": {
+    "descricao": "BANCO SANTANDER 4",
+    "natureza": "SANTANDER"
   }
 }
