@@ -436,7 +436,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
     folha_bruta_row = None
     mapped_naturezas_in_block = set()
     expecting_block_footer = False
-    block_has_provento = False
+    block_has_any_entry = False
     tracker = {
         "verbas_empenho": {},
         "verbas_nao_empenhar": {},
@@ -473,7 +473,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
             start_data_row = None
             mapped_naturezas_in_block = set()
             expecting_block_footer = False
-            block_has_provento = False
+            block_has_any_entry = False
             continue
 
         if not in_block and expecting_block_footer:
@@ -546,7 +546,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                     if val_folha > 0:
                         sheet.cell(row=row, column=2).value = val_folha
                         tracker["folha_bruta_cells"].append(f"B{row}")
-                        block_has_provento = True
+                        block_has_any_entry = True
                     else:
                         sheet.cell(row=row, column=2).value = None 
                     continue
@@ -571,7 +571,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                 unmapped_df = current_block_df[(current_block_df['Grupo'] == 'Desconto') & (~current_block_df['Natureza'].isin(mapped_naturezas_in_block))]
                 sum_unmapped = unmapped_df['Valor'].sum()
                 
-                if val_folha_empenho > 0:
+                if val_folha_empenho > 0 or block_has_any_entry:
                     tracker["empenho_principal_cells"].append(f"B{row}")
                 if val_folha_empenho > 0 and sum_unmapped > 0:
                     sheet.cell(row=row, column=4).value = sum_unmapped
@@ -613,18 +613,23 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                     else:
                         set_dotacao_empenho(None, bold=False)
                 
-                expecting_block_footer = block_has_provento
+                expecting_block_footer = block_has_any_entry
                 in_block = False
                 continue
                 
             # Else, see if it's a known mapped row
             if norm_cell in natureza_map_norm:
                 expected_nat = natureza_map_norm[norm_cell]
-                # Corrige fórmula equivocada na coluna Valor Líquido (ex: E599 com =C599 ou 0 hardcoded em E218-220/E223)
+                meta = RUBRICA_RESUMO_META.get(norm_cell)
+                # Corrige fórmula equivocada ou ausente na coluna Valor Líquido
+                # (ex: E599 com =C599, zeros literais em E218-220/E223, ou E vazio em AUXÍLIO NATALIDADE / R411)
                 col_e_cell = sheet.cell(row=row, column=5)
-                if (isinstance(col_e_cell.value, str) and col_e_cell.value.strip().upper() == f"=C{row}") or (
-                    isinstance(col_e_cell.value, (int, float)) and col_e_cell.value == 0
-                ):
+                is_col_e_broken = (
+                    (isinstance(col_e_cell.value, str) and col_e_cell.value.strip().upper() == f"=C{row}")
+                    or (isinstance(col_e_cell.value, (int, float)) and col_e_cell.value == 0)
+                    or (meta is not None and meta[1] == "empenho" and (col_e_cell.value is None or col_e_cell.value == ""))
+                )
+                if is_col_e_broken:
                     col_e_cell.value = f"=B{row}"
 
                 if expected_nat == 'INDENIZAÇÕES E RESTITUIÇÕES':
@@ -663,7 +668,7 @@ def parse_and_fill_contabilizacao(df_resumo: pd.DataFrame, path_modelo, config_d
                             
                 if val_nat > 0:
                     sheet.cell(row=row, column=2).value = val_nat
-                    meta = RUBRICA_RESUMO_META.get(norm_cell)
+                    block_has_any_entry = True
                     if meta:
                         canonical_label, grupo_resumo, _ = meta
                         bucket = tracker["verbas_empenho"] if grupo_resumo == "empenho" else tracker["verbas_nao_empenhar"]
